@@ -1,0 +1,31 @@
+# Stage 1: Build environment
+FROM python:3.13-slim-bullseye
+
+# Set environment variable to ensure python output is sent straight to the terminal
+ENV PYTHONUNBUFFERED 1
+
+# Install system dependencies for PostgreSQL
+RUN apt-get update && apt-get install -y \
+    libpq-dev \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create a directory for the application code
+RUN mkdir /code
+WORKDIR /code
+
+# Copy requirements file and install dependencies
+# The video uses requirements.txt (22:54)
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy the application code into the container
+# The video puts main.py inside an src folder (32:55)
+# Note: In development, this will be overridden by volume mount
+COPY src/main.py .
+
+# Define the command to run the application
+# The video uses uvicorn to run the app (30:35)
+# Using --reload for development hot reloading
+# Watch the src directory for changes
+CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/code/src"]

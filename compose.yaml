@@ -1,0 +1,36 @@
+services:
+  app:
+    image: analytics-api
+    build:
+      context: .
+      dockerfile: DockerFile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./src:/code/src
+    working_dir: /code
+    env_file:
+      - src/.env
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PORT=8000
+    depends_on:
+      - db
+
+  db:
+    image: timescale/timescaledb:latest-pg17
+    ports:
+      - "5432:5432"
+    # environment:
+      # - POSTGRES_USER=postgres
+      # - POSTGRES_PASSWORD=postgres
+      # - POSTGRES_DB=analytics
+      # - DATABASE_URL=postgresql://postgres:postgres@db:5432/analytics
+    env_file:
+      - src/.env
+    expose:
+      - "5432"
+    volumes:
+      - timescaledb_data:/var/lib/postgresql/data
+volumes:
+  timescaledb_data:
